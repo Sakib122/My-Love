@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HopWeb 💑</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #e8637a;
+    --rose-light: #f5a3b0;
+    --rose-dark: #c0415a;
+    --blush: #fde8ec;
+    --cream: #fff8f5;
+    --gold: #d4a853;
+    --text: #2d1b2e;
+    --text-light: #7a5a6e;
+    --white: #ffffff;
+    --shadow: 0 8px 32px rgba(200,80,100,0.15);
+    --radius: 20px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 10% 20%, rgba(232,99,122,.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 90% 80%, rgba(212,168,83,.10) 0%, transparent 60%),
+      var(--cream);
+    pointer-events: none;
+  }
+  .screen { display: none; position: relative; z-index: 1; animation: fadeIn .4s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
+
+  /* LOCK */
+  #screen-lock {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 2rem; gap: 2rem;
+  }
+  #screen-lock.active { display: flex; }
+  .lock-logo { text-align: center; }
+  .lock-logo .heart-icon { font-size: 4rem; animation: heartbeat 1.5s ease-in-out infinite; }
+  @keyframes heartbeat { 0%,100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+  .lock-logo h1 { font-family: 'Playfair Display', serif; font-size: 2.8rem; color: var(--rose-dark); }
+  .lock-logo p { color: var(--text-light); font-size: .95rem; margin-top: .3rem; }
+  .lock-card {
+    background: var(--white); border-radius: var(--radius);
+    padding: 2.5rem 2rem; width: 100%; max-width: 380px;
+    box-shadow: var(--shadow); border: 1px solid rgba(232,99,122,.15);
+  }
+  .lock-card h2 { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--rose-dark); margin-bottom: 1.5rem; text-align: center; }
+  .role-tabs { display: flex; gap: .5rem; margin-bottom: 1.5rem; }
+  .role-tab {
+    flex: 1; padding: .65rem; border-radius: 12px;
+    border: 2px solid var(--rose-light); background: transparent;
+    cursor: pointer; font-family: 'Nunito', sans-serif; font-size: .9rem;
+    color: var(--rose-dark); transition: all .2s;
+  }
+  .role-tab.active { background: var(--rose); color: #fff; border-color: var(--rose); }
+  .input-group { margin-bottom: 1rem; }
+  .input-group label { font-size: .8rem; color: var(--text-light); font-weight: 600; display: block; margin-bottom: .4rem; }
+  .input-group input {
+    width: 100%; padding: .75rem 1rem;
+    border: 2px solid rgba(232,99,122,.2); border-radius: 12px;
+    font-family: 'Nunito', sans-serif; font-size: .95rem;
+    background: var(--blush); outline: none; transition: border .2s;
+  }
+  .input-group input:focus { border-color: var(--rose); }
+  .btn-primary {
+    width: 100%; padding: .85rem;
+    background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+    color: #fff; border: none; border-radius: 14px;
+    font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 1rem;
+    cursor: pointer; transition: transform .15s, box-shadow .15s;
+    box-shadow: 0 4px 16px rgba(200,65,90,.35);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(200,65,90,.4); }
+
+  /* APP */
+  #screen-app { min-height: 100vh; display: none; flex-direction: column; }
+  #screen-app.active { display: flex; }
+  .topbar {
+    background: var(--white); border-bottom: 1px solid rgba(232,99,122,.15);
+    padding: .9rem 1.5rem; display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 2px 12px rgba(200,80,100,.08); position: sticky; top: 0; z-index: 100;
+  }
+  .topbar-brand { display: flex; align-items: center; gap: .6rem; font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--rose-dark); }
+  .topbar-user { display: flex; align-items: center; gap: .7rem; }
+  .avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 1rem; border: 2px solid var(--rose-light);
+  }
+  .avatar.partner { background: linear-gradient(135deg, var(--gold), #b8862e); }
+  .online-dot { width: 10px; height: 10px; border-radius: 50%; background: #4cd964; border: 2px solid #fff; position: absolute; bottom: 0; right: 0; }
+  .avatar-wrap { position: relative; }
+  .nav-tabs {
+    display: flex; background: var(--white);
+    border-bottom: 1px solid rgba(232,99,122,.1);
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    flex: 1; min-width: 80px; padding: .8rem .5rem;
+    border: none; background: transparent; cursor: pointer;
+    font-family: 'Nunito', sans-serif; font-size: .78rem; font-weight: 600;
+    color: var(--text-light); transition: all .2s;
+    display: flex; flex-direction: column; align-items: center; gap: .2rem;
+    border-bottom: 3px solid transparent;
+  }
+  .nav-tab .nav-icon { font-size: 1.2rem; }
+  .nav-tab.active { color: var(--rose-dark); border-bottom-color: var(--rose); }
+  .nav-tab:hover:not(.active) { color: var(--rose); background: var(--blush); }
+  .content { flex: 1; overflow-y: auto; }
+  .tab-panel { display: none; animation: fadeIn .3s ease; }
+  .tab-panel.active { display: block; }
+
+  /* CHAT */
+  .chat-wrap { display: flex; flex-direction: column; height: calc(100vh - 160px); }
+  .chat-messages {
+    flex: 1; overflow-y: auto; padding: 1.2rem;
+    display: flex; flex-direction: column; gap: .8rem;
+  }
+  .msg {
+    max-width: 70%; padding: .75rem 1rem; border-radius: 18px;
+    font-size: .92rem; line-height: 1.5; animation: msgPop .25s ease;
+  }
+  @keyframes msgPop { from { opacity:0; transform:scale(.95); } to { opacity:1; transform:none; } }
+  .msg.sent {
+    background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+    color: #fff; align-self: flex-end; border-bottom-right-radius: 4px;
+  }
+  .msg.recv {
+    background: var(--white); color: var(--text);
+    border: 1.5px solid rgba(232,99,122,.2);
+    align-self: flex-start; border-bottom-left-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  }
+  .msg-time { font-size: .68rem; opacity: .65; margin-top: .3rem; display: block; text-align: right; }
+  .msg.recv .msg-time { text-align: left; }
+  .msg-sender-name { font-size: .72rem; font-weight: 700; margin-bottom: .2rem; opacity: .8; }
+  .chat-date-sep {
+    text-align: center; font-size: .75rem; color: var(--text-light);
+    background: rgba(232,99,122,.08); padding: .3rem .9rem;
+    border-radius: 20px; align-self: center;
+  }
+  .chat-input-bar {
+    padding: .8rem 1rem; background: var(--white);
+    border-top: 1px solid rgba(232,99,122,.12);
+    display: flex; align-items: flex-end; gap: .6rem;
+    position: relative;
+  }
+  .chat-input-bar textarea {
+    flex: 1; border: 2px solid rgba(232,99,122,.2); border-radius: 14px;
+    padding: .7rem 1rem; font-family: 'Nunito', sans-serif; font-size: .92rem;
+    background: var(--blush); outline: none; resize: none; max-height: 100px;
+    min-height: 42px; transition: border .2s;
+  }
+  .chat-input-bar textarea:focus { border-color: var(--rose); }
+  .icon-btn {
+    width: 42px; height: 42px; border-radius: 50%;
+    border: none; background: var(--blush); cursor: pointer;
+    font-size: 1.2rem; display: flex; align-items: center; justify-content: center;
+    transition: all .2s; flex-shrink: 0;
+  }
+  .icon-btn:hover { background: var(--rose-light); transform: scale(1.08); }
+  .icon-btn.send { background: var(--rose); color: #fff; box-shadow: 0 3px 12px rgba(200,65,90,.4); }
+  .icon-btn.send:hover { background: var(--rose-dark); }
+  .emoji-picker {
+    position: absolute; bottom: 80px; left: 1rem;
+    background: var(--white); border: 1px solid rgba(232,99,122,.2);
+    border-radius: 16px; padding: .8rem; box-shadow: var(--shadow);
+    width: 280px; z-index: 200; display: none; flex-wrap: wrap; gap: .3rem;
+  }
+  .emoji-picker.show { display: flex; }
+  .ep-emoji { font-size: 1.5rem; cursor: pointer; padding: .2rem; border-radius: 8px; transition: background .15s; }
+  .ep-emoji:hover { background: var(--blush); }
+
+  /* typing indicator */
+  .typing-indicator {
+    display: none; align-self: flex-start;
+    background: var(--white); border: 1.5px solid rgba(232,99,122,.2);
+    border-radius: 18px; border-bottom-left-radius: 4px;
+    padding: .6rem 1rem; box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  }
+  .typing-indicator.show { display: flex; gap: .3rem; align-items: center; }
+  .typing-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--rose-light);
+    animation: typingBounce 1s infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: .2s; }
+  .typing-dot:nth-child(3) { animation-delay: .4s; }
+  @keyframes typingBounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+
+  /* MOOD */
+  .mood-bar {
+    background: var(--white); border-radius: var(--radius); padding: 1rem;
+    box-shadow: var(--shadow); margin: 0 1.2rem 1rem;
+    border: 1px solid rgba(232,99,122,.12);
+  }
+  .mood-bar h4 { font-size: .85rem; color: var(--text-light); margin-bottom: .6rem; }
+  .mood-emojis { display: flex; gap: .5rem; }
+  .mood-emoji { font-size: 1.5rem; cursor: pointer; padding: .3rem .4rem; border-radius: 10px; transition: all .2s; border: 2px solid transparent; }
+  .mood-emoji:hover { background: var(--blush); transform: scale(1.2); }
+  .mood-emoji.selected { border-color: var(--rose); background: var(--blush); transform: scale(1.2); }
+
+  /* CALLS */
+  .call-panel { padding: 1.5rem; }
+  .call-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+  .call-card {
+    background: var(--white); border-radius: var(--radius); padding: 1.5rem;
+    box-shadow: var(--shadow); text-align: center; cursor: pointer;
+    border: 2px solid transparent; transition: all .25s;
+  }
+  .call-card:hover { border-color: var(--rose); transform: translateY(-3px); }
+  .call-card .call-icon { font-size: 2.8rem; margin-bottom: .7rem; }
+  .call-card h3 { font-size: 1rem; color: var(--rose-dark); font-weight: 700; margin-bottom: .3rem; }
+  .call-card p { font-size: .8rem; color: var(--text-light); }
+  .call-overlay {
+    display: none; position: fixed; inset: 0; z-index: 500;
+    background: linear-gradient(160deg, #2d1b2e 0%, #5c2040 100%);
+    flex-direction: column; align-items: center; justify-content: center; gap: 2rem;
+  }
+  .call-overlay.show { display: flex; }
+  .call-partner-avatar {
+    width: 120px; height: 120px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), #b8862e);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem; color: #fff; border: 4px solid rgba(255,255,255,.3);
+    animation: callPulse 2s ease-in-out infinite;
+  }
+  @keyframes callPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,255,255,.3); } 50% { box-shadow: 0 0 0 20px rgba(255,255,255,0); } }
+  .call-name { color: #fff; font-family: 'Playfair Display', serif; font-size: 1.8rem; }
+  .call-status { color: rgba(255,255,255,.6); font-size: .9rem; }
+  .call-timer { color: rgba(255,255,255,.8); font-size: 1.1rem; font-weight: 600; }
+  .call-controls { display: flex; gap: 1.2rem; }
+  .call-ctrl-btn {
+    width: 60px; height: 60px; border-radius: 50%; border: none;
+    font-size: 1.4rem; cursor: pointer; transition: all .2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .call-ctrl-btn.mute { background: rgba(255,255,255,.2); color: #fff; }
+  .call-ctrl-btn.end { background: #ff3b30; color: #fff; width: 70px; height: 70px; }
+  .call-ctrl-btn.speaker { background: rgba(255,255,255,.2); color: #fff; }
+  .call-ctrl-btn:hover { transform: scale(1.1); }
+  .video-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 90%; max-width: 500px; }
+  .video-box {
+    border-radius: 16px; overflow: hidden; background: rgba(255,255,255,.1);
+    aspect-ratio: 9/16; max-height: 220px; display: flex; align-items: center; justify-content: center;
+    font-size: 3rem; border: 2px solid rgba(255,255,255,.2); position: relative;
+  }
+  .video-box .vid-label { position: absolute; bottom: .5rem; left: .7rem; color: #fff; font-size: .75rem; background: rgba(0,0,0,.4); padding: .2rem .6rem; border-radius: 20px; }
+
+  /* GALLERY */
+  .gallery-panel { padding: 1.2rem; }
+  .gallery-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+  .gallery-header h2 { font-family: 'Playfair Display', serif; color: var(--rose-dark); font-size: 1.3rem; }
+  .photo-upload-zone {
+    border: 2.5px dashed var(--rose-light); border-radius: var(--radius);
+    padding: 2rem; text-align: center; background: var(--blush);
+    margin-bottom: 1.2rem; cursor: pointer; transition: border-color .2s;
+  }
+  .photo-upload-zone:hover { border-color: var(--rose); }
+  .photo-upload-zone .upload-icon { font-size: 2.5rem; margin-bottom: .5rem; }
+  .photo-upload-zone p { color: var(--text-light); font-size: .9rem; }
+  .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+  .gallery-item {
+    border-radius: 14px; overflow: hidden; aspect-ratio: 1;
+    background: var(--blush); cursor: pointer; position: relative;
+    transition: transform .2s; display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem; border: 2px solid rgba(232,99,122,.1);
+  }
+  .gallery-item:hover { transform: scale(1.04); }
+  .gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+  .gallery-item .heart-overlay { position: absolute; bottom: .4rem; right: .4rem; background: rgba(255,255,255,.85); border-radius: 50%; padding: .2rem .3rem; font-size: .7rem; }
+  .file-input-hidden { display: none; }
+
+  /* DIARY */
+  .diary-panel { padding: 1.2rem; }
+  .diary-header { margin-bottom: 1rem; }
+  .diary-header h2 { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--rose-dark); }
+  .diary-header p { color: var(--text-light); font-size: .85rem; margin-top: .2rem; }
+  .diary-compose {
+    background: var(--white); border-radius: var(--radius); padding: 1.2rem;
+    box-shadow: var(--shadow); margin-bottom: 1.2rem; border: 1px solid rgba(232,99,122,.12);
+  }
+  .diary-compose textarea {
+    width: 100%; border: 2px solid rgba(232,99,122,.15); border-radius: 12px;
+    padding: .9rem; font-family: 'Nunito', sans-serif; font-size: .92rem;
+    background: var(--blush); outline: none; resize: none; min-height: 100px; transition: border .2s;
+  }
+  .diary-compose textarea:focus { border-color: var(--rose); }
+  .diary-compose-footer { display: flex; align-items: center; justify-content: space-between; margin-top: .8rem; }
+  .diary-entry {
+    background: var(--white); border-radius: var(--radius); padding: 1.2rem;
+    box-shadow: 0 4px 16px rgba(0,0,0,.06); margin-bottom: .8rem;
+    border-left: 4px solid var(--rose);
+  }
+  .diary-entry-meta { display: flex; gap: .5rem; align-items: center; margin-bottom: .6rem; font-size: .78rem; color: var(--text-light); }
+  .diary-entry-author { background: var(--blush); color: var(--rose-dark); padding: .15rem .55rem; border-radius: 20px; font-weight: 700; }
+  .diary-entry p { font-size: .9rem; line-height: 1.6; color: var(--text); }
+
+  /* PROFILE */
+  .profile-panel { padding: 1.2rem; }
+  .couple-banner {
+    background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+    border-radius: var(--radius); padding: 1.5rem; text-align: center; color: #fff;
+    margin-bottom: 1.2rem; position: relative; overflow: hidden;
+  }
+  .couple-banner::before { content: '💑'; position: absolute; font-size: 8rem; opacity: .08; top: -1rem; right: -1rem; }
+  .couple-banner h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; }
+  .couple-banner p { font-size: .85rem; opacity: .85; margin-top: .3rem; }
+  .anniversary-badge { display: inline-flex; align-items: center; gap: .4rem; background: rgba(255,255,255,.2); padding: .4rem .9rem; border-radius: 20px; font-size: .82rem; margin-top: .8rem; }
+  .profile-card {
+    background: var(--white); border-radius: var(--radius); padding: 1.2rem;
+    box-shadow: var(--shadow); margin-bottom: .8rem; display: flex; align-items: center; gap: 1rem;
+    border: 1px solid rgba(232,99,122,.1);
+  }
+  .profile-big-avatar {
+    width: 65px; height: 65px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 1.8rem; flex-shrink: 0; border: 3px solid var(--rose-light);
+  }
+  .profile-big-avatar.partner-av { background: linear-gradient(135deg, var(--gold), #b8862e); }
+  .profile-info h3 { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+  .profile-info p { font-size: .82rem; color: var(--text-light); }
+  .online-status { display: inline-flex; align-items: center; gap: .3rem; font-size: .78rem; color: #4cd964; }
+  .online-status::before { content: '●'; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--rose-dark); margin: 1rem 0 .6rem; }
+  .setting-row {
+    background: var(--white); border-radius: 14px; padding: .9rem 1rem;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: .5rem; cursor: pointer; border: 1px solid rgba(232,99,122,.08); transition: background .2s;
+  }
+  .setting-row:hover { background: var(--blush); }
+  .setting-row-left { display: flex; align-items: center; gap: .8rem; font-size: .92rem; }
+  .setting-row-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--blush); display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+  .toggle { width: 44px; height: 24px; border-radius: 12px; background: #ddd; position: relative; cursor: pointer; transition: background .2s; }
+  .toggle.on { background: var(--rose); }
+  .toggle::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #fff; top: 3px; left: 3px; transition: transform .2s; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+  .toggle.on::after { transform: translateX(20px); }
+
+  /* LIGHTBOX */
+  .lightbox { display: none; position: fixed; inset: 0; z-index: 600; background: rgba(0,0,0,.85); align-items: center; justify-content: center; }
+  .lightbox.show { display: flex; }
+  .lightbox-content { background: var(--white); border-radius: var(--radius); padding: 1rem; max-width: 90vw; max-height: 85vh; text-align: center; position: relative; }
+  .lightbox-close { position: absolute; top: .5rem; right: .8rem; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-light); }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--text); color: #fff; padding: .7rem 1.4rem;
+    border-radius: 30px; font-size: .88rem; z-index: 1000;
+    transition: transform .35s ease; white-space: nowrap; max-width: 90vw; text-align: center;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* CONNECTION STATUS */
+  .conn-status {
+    text-align: center; font-size: .75rem; padding: .3rem;
+    transition: all .3s;
+  }
+  .conn-status.online { background: rgba(76,217,100,.15); color: #2d8c45; }
+  .conn-status.offline { background: rgba(255,59,48,.1); color: #c0392b; }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--rose-light); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- LOCK SCREEN -->
+<div id="screen-lock" class="screen active">
+  <div class="lock-logo">
+    <div class="heart-icon">💑</div>
+    <h1>HopWeb</h1>
+    <p>আপনাদের নিজস্ব প্রাইভেট জগৎ</p>
+  </div>
+  <div class="lock-card">
+    <h2>স্বাগতম ❤️</h2>
+    <div class="role-tabs">
+      <button class="role-tab active" onclick="selectRole('husband', this)">👨 Husband</button>
+      <button class="role-tab" onclick="selectRole('wife', this)">👩 Wife</button>
+    </div>
+    <div class="input-group">
+      <label>নাম</label>
+      <input type="text" id="login-name" placeholder="আপনার নাম লিখুন" value="Rafi">
+    </div>
+    <div class="input-group">
+      <label>পাসওয়ার্ড</label>
+      <input type="password" id="login-pass" placeholder="••••••">
+    </div>
+    <button class="btn-primary" onclick="doLogin()">প্রবেশ করুন 💕</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="screen-app" class="screen">
+  <div class="topbar">
+    <div class="topbar-brand">💑 HopWeb</div>
+    <div class="topbar-user">
+      <div style="text-align:right">
+        <div style="font-size:.85rem;font-weight:700;color:var(--text)" id="user-display-name">Rafi</div>
+        <div style="font-size:.72rem;color:var(--text-light)" id="partner-status-text">সংযুক্ত হচ্ছে...</div>
+      </div>
+      <div class="avatar-wrap">
+        <div class="avatar" id="user-avatar-top">R</div>
+        <div class="online-dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="conn-status" id="conn-status">🔄 Firebase-এ সংযুক্ত হচ্ছে...</div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('chat')" data-tab="chat"><span class="nav-icon">💬</span> চ্যাট</button>
+    <button class="nav-tab" onclick="switchTab('calls')" data-tab="calls"><span class="nav-icon">📞</span> কল</button>
+    <button class="nav-tab" onclick="switchTab('gallery')" data-tab="gallery"><span class="nav-icon">📸</span> গ্যালারি</button>
+    <button class="nav-tab" onclick="switchTab('diary')" data-tab="diary"><span class="nav-icon">📖</span> ডায়েরি</button>
+    <button class="nav-tab" onclick="switchTab('profile')" data-tab="profile"><span class="nav-icon">👤</span> প্রোফাইল</button>
+  </div>
+
+  <div class="content">
+
+    <!-- CHAT TAB -->
+    <div id="tab-chat" class="tab-panel active">
+      <div class="mood-bar">
+        <h4>আজকের মন কেমন? 🌸</h4>
+        <div class="mood-emojis">
+          <span class="mood-emoji" onclick="setMood(this,'😍')">😍</span>
+          <span class="mood-emoji" onclick="setMood(this,'😊')">😊</span>
+          <span class="mood-emoji" onclick="setMood(this,'😘')">😘</span>
+          <span class="mood-emoji" onclick="setMood(this,'🥰')">🥰</span>
+          <span class="mood-emoji" onclick="setMood(this,'😔')">😔</span>
+          <span class="mood-emoji" onclick="setMood(this,'😴')">😴</span>
+          <span class="mood-emoji" onclick="setMood(this,'🤗')">🤗</span>
+        </div>
+      </div>
+      <div class="chat-wrap">
+        <div class="chat-messages" id="chat-messages">
+          <div class="chat-date-sep">আজকে 📅</div>
+        </div>
+        <div class="typing-indicator" id="typing-indicator">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        </div>
+        <div class="emoji-picker" id="emojiPicker">
+          <span class="ep-emoji" onclick="insertEmoji('❤️')">❤️</span>
+          <span class="ep-emoji" onclick="insertEmoji('💕')">💕</span>
+          <span class="ep-emoji" onclick="insertEmoji('😍')">😍</span>
+          <span class="ep-emoji" onclick="insertEmoji('😘')">😘</span>
+          <span class="ep-emoji" onclick="insertEmoji('🥰')">🥰</span>
+          <span class="ep-emoji" onclick="insertEmoji('💋')">💋</span>
+          <span class="ep-emoji" onclick="insertEmoji('🌹')">🌹</span>
+          <span class="ep-emoji" onclick="insertEmoji('🌷')">🌷</span>
+          <span class="ep-emoji" onclick="insertEmoji('✨')">✨</span>
+          <span class="ep-emoji" onclick="insertEmoji('🤗')">🤗</span>
+          <span class="ep-emoji" onclick="insertEmoji('😊')">😊</span>
+          <span class="ep-emoji" onclick="insertEmoji('🙏')">🙏</span>
+          <span class="ep-emoji" onclick="insertEmoji('💌')">💌</span>
+          <span class="ep-emoji" onclick="insertEmoji('🫂')">🫂</span>
+          <span class="ep-emoji" onclick="insertEmoji('💍')">💍</span>
+          <span class="ep-emoji" onclick="insertEmoji('🎀')">🎀</span>
+          <span class="ep-emoji" onclick="insertEmoji('🫶')">🫶</span>
+          <span class="ep-emoji" onclick="insertEmoji('💯')">💯</span>
+          <span class="ep-emoji" onclick="insertEmoji('🔥')">🔥</span>
+          <span class="ep-emoji" onclick="insertEmoji('😂')">😂</span>
+          <span class="ep-emoji" onclick="insertEmoji('😭')">😭</span>
+          <span class="ep-emoji" onclick="insertEmoji('🥺')">🥺</span>
+          <span class="ep-emoji" onclick="insertEmoji('😴')">😴</span>
+          <span class="ep-emoji" onclick="insertEmoji('🤩')">🤩</span>
+        </div>
+        <div class="chat-input-bar">
+          <button class="icon-btn" onclick="toggleEmoji()">😊</button>
+          <button class="icon-btn" onclick="document.getElementById('chat-photo-input').click()">📷</button>
+          <input type="file" id="chat-photo-input" class="file-input-hidden" accept="image/*" onchange="sendPhoto(event)">
+          <textarea id="chat-input" placeholder="কিছু লিখুন... 💬" rows="1"
+            onkeydown="chatKeydown(event)" oninput="autoResize(this);sendTyping()"></textarea>
+          <button class="icon-btn send" onclick="sendMessage()">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALLS TAB -->
+    <div id="tab-calls" class="tab-panel">
+      <div class="call-panel">
+        <h2 class="section-title">📞 কল করুন</h2>
+        <div class="call-cards">
+          <div class="call-card" onclick="startCall('audio')">
+            <div class="call-icon">📞</div>
+            <h3>অডিও কল</h3>
+            <p>ভয়েস কলে কথা বলুন</p>
+          </div>
+          <div class="call-card" onclick="startCall('video')">
+            <div class="call-icon">📹</div>
+            <h3>ভিডিও কল</h3>
+            <p>মুখোমুখি দেখুন</p>
+          </div>
+        </div>
+        <h2 class="section-title">📋 কল ইতিহাস</h2>
+        <div id="call-history">
+          <div class="setting-row">
+            <div class="setting-row-left">
+              <div class="setting-row-icon">📞</div>
+              <div>
+                <div style="font-size:.9rem;font-weight:600">অডিও কল</div>
+                <div style="font-size:.77rem;color:var(--text-light)">আজ সকাল ৯:৩০ · ১২ মিনিট</div>
+              </div>
+            </div>
+            <span style="color:var(--rose);font-size:.8rem">✅ শেষ হয়েছে</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GALLERY TAB -->
+    <div id="tab-gallery" class="tab-panel">
+      <div class="gallery-panel">
+        <div class="gallery-header">
+          <h2>📸 আমাদের স্মৃতি</h2>
+          <button class="btn-primary" style="width:auto;padding:.5rem 1rem;font-size:.85rem" onclick="document.getElementById('gallery-upload').click()">+ যোগ করুন</button>
+          <input type="file" id="gallery-upload" class="file-input-hidden" accept="image/*" multiple onchange="addToGallery(event)">
+        </div>
+        <div class="photo-upload-zone" onclick="document.getElementById('gallery-upload').click()">
+          <div class="upload-icon">🌸</div>
+          <p>ছবি যোগ করতে এখানে ক্লিক করুন</p>
+          <p style="font-size:.8rem;margin-top:.2rem;color:var(--rose)">শুধু আপনাদের দু'জনের জন্য 💕</p>
+        </div>
+        <div class="gallery-grid" id="gallery-grid">
+          <div class="gallery-item" onclick="openLightbox('🌹','একটি সুন্দর দিন')">🌹<div class="heart-overlay">❤️ ৫</div></div>
+          <div class="gallery-item" onclick="openLightbox('🌅','সূর্যাস্তের স্মৃতি')">🌅<div class="heart-overlay">❤️ ৩</div></div>
+          <div class="gallery-item" onclick="openLightbox('🎂','জন্মদিনের কেক')">🎂<div class="heart-overlay">❤️ ১২</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIARY TAB -->
+    <div id="tab-diary" class="tab-panel">
+      <div class="diary-panel">
+        <div class="diary-header">
+          <h2>📖 আমাদের ডায়েরি</h2>
+          <p>মনের কথা লিখে রাখুন ✍️</p>
+        </div>
+        <div class="diary-compose">
+          <textarea id="diary-input" placeholder="আজকের অনুভূতি, মনের কথা... 🌷"></textarea>
+          <div class="diary-compose-footer">
+            <div style="display:flex;gap:.5rem">
+              <span onclick="diaryEmoji('💕')" style="cursor:pointer;font-size:1.2rem">💕</span>
+              <span onclick="diaryEmoji('🥰')" style="cursor:pointer;font-size:1.2rem">🥰</span>
+              <span onclick="diaryEmoji('😊')" style="cursor:pointer;font-size:1.2rem">😊</span>
+              <span onclick="diaryEmoji('🙏')" style="cursor:pointer;font-size:1.2rem">🙏</span>
+              <span onclick="diaryEmoji('✨')" style="cursor:pointer;font-size:1.2rem">✨</span>
+            </div>
+            <button class="btn-primary" style="width:auto;padding:.5rem 1.2rem;font-size:.85rem" onclick="addDiaryEntry()">সংরক্ষণ করুন ✍️</button>
+          </div>
+        </div>
+        <div id="diary-entries"></div>
+      </div>
+    </div>
+
+    <!-- PROFILE TAB -->
+    <div id="tab-profile" class="tab-panel">
+      <div class="profile-panel">
+        <div class="couple-banner">
+          <h2>Rafi & Mitu 💑</h2>
+          <p>আমাদের প্রাইভেট জগৎ 🔒</p>
+          <div class="anniversary-badge">💍 বিবাহবার্ষিকী: ১৫ জুন, ২০২২</div>
+        </div>
+        <div class="profile-card">
+          <div class="profile-big-avatar" id="profile-av">R</div>
+          <div class="profile-info">
+            <h3 id="profile-name">Rafi (আপনি)</h3>
+            <p class="online-status">এখন অনলাইন</p>
+            <p style="font-size:.8rem;margin-top:.3rem;color:var(--text-light)" id="profile-role-label">Husband 👨</p>
+          </div>
+        </div>
+        <div class="profile-card">
+          <div class="profile-big-avatar partner-av" id="partner-av">M</div>
+          <div class="profile-info">
+            <h3 id="partner-name-profile">Mitu</h3>
+            <p class="online-status" id="partner-online-label">এখন অনলাইন</p>
+            <p style="font-size:.8rem;margin-top:.3rem;color:var(--text-light)" id="partner-role-label">Wife 👩</p>
+          </div>
+        </div>
+        <h3 class="section-title">🔒 প্রাইভেসি সেটিং</h3>
+        <div class="setting-row" onclick="toggleSetting(this)">
+          <div class="setting-row-left"><div class="setting-row-icon">🔔</div><div><div style="font-size:.9rem;font-weight:600">নোটিফিকেশন</div><div style="font-size:.77rem;color:var(--text-light)">মেসেজ ও কলের জন্য</div></div></div>
+          <div class="toggle on"></div>
+        </div>
+        <div class="setting-row" onclick="toggleSetting(this)">
+          <div class="setting-row-left"><div class="setting-row-icon">🔐</div><div><div style="font-size:.9rem;font-weight:600">End-to-End Encryption</div><div style="font-size:.77rem;color:var(--text-light)">সম্পূর্ণ নিরাপদ</div></div></div>
+          <div class="toggle on"></div>
+        </div>
+        <h3 class="section-title">⚙️ অন্যান্য</h3>
+        <div class="setting-row" onclick="showToast('ফিচার শীঘ্রই আসছে! 🌸')">
+          <div class="setting-row-left"><div class="setting-row-icon">🎂</div><span style="font-size:.9rem;font-weight:600">বার্ষিকী রিমাইন্ডার</span></div>
+          <span style="color:var(--text-light)">›</span>
+        </div>
+        <div class="setting-row" onclick="doLogout()" style="border-color:rgba(255,59,48,.2)">
+          <div class="setting-row-left"><div class="setting-row-icon" style="background:rgba(255,59,48,.1)">🚪</div><span style="font-size:.9rem;font-weight:600;color:#ff3b30">লগআউট</span></div>
+          <span style="color:var(--text-light)">›</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CALL OVERLAY -->
+<div class="call-overlay" id="callOverlay">
+  <div id="video-grid-wrap" class="video-grid" style="display:none">
+    <div class="video-box">🙂<div class="vid-label">আপনি</div></div>
+    <div class="video-box">🥰<div class="vid-label" id="partner-vid-name">Mitu</div></div>
+  </div>
+  <div class="call-partner-avatar" id="call-avatar">M</div>
+  <div class="call-name" id="call-partner-name">Mitu</div>
+  <div class="call-status" id="call-status-text">সংযুক্ত হচ্ছে...</div>
+  <div class="call-timer" id="call-timer">00:00</div>
+  <div class="call-controls">
+    <button class="call-ctrl-btn mute" id="mute-btn" onclick="toggleMute()">🎤</button>
+    <button class="call-ctrl-btn end" onclick="endCall()">📵</button>
+    <button class="call-ctrl-btn speaker" onclick="toggleSpeaker()">🔊</button>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <div class="lightbox-content" onclick="event.stopPropagation()">
+    <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+    <div class="lb-emoji" id="lb-content" style="font-size:8rem;padding:1rem">🌹</div>
+    <p id="lb-caption" style="margin-top:.8rem;color:var(--text-light);font-size:.9rem">ক্যাপশন</p>
+    <button class="btn-primary" style="margin-top:1rem;width:auto;padding:.5rem 1.4rem;font-size:.85rem" onclick="closeLightbox()">✕ বন্ধ করুন</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, push, onValue, set, onDisconnect, serverTimestamp, off } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCwDkiTtF0CsGHQA7VLaiwc7pGqA6Kdniw",
+    authDomain: "my-love-c75a0.firebaseapp.com",
+    databaseURL: "https://my-love-c75a0-default-rtdb.firebaseio.com",
+    projectId: "my-love-c75a0",
+    storageBucket: "my-love-c75a0.firebasestorage.app",
+    messagingSenderId: "772550646144",
+    appId: "1:772550646144:web:a5183b79a13f0952e84965"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  // Passwords
+  const PASSWORDS = { husband: '1234', wife: '5678' };
+
+  // State
+  let currentUser = null;
+  let emojiPickerOpen = false;
+  let callInterval = null;
+  let callSeconds = 0;
+  let muted = false;
+  let typingTimeout = null;
+  let renderedMsgIds = new Set();
+  let diaryListener = null;
+
+  // ── LOGIN ──
+  window.selectRole = function(role, btn) {
+    document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('login-name').value = role === 'husband' ? 'Rafi' : 'Mitu';
+    window._selectedRole = role;
+  };
+  window._selectedRole = 'husband';
+
+  window.doLogin = function() {
+    const role = window._selectedRole || 'husband';
+    const name = document.getElementById('login-name').value.trim() || (role === 'husband' ? 'Rafi' : 'Mitu');
+    const pass = document.getElementById('login-pass').value;
+    if (!pass) { showToast('পাসওয়ার্ড দিন! 🔐'); return; }
+    if (pass !== PASSWORDS[role]) { showToast('পাসওয়ার্ড ভুল! ❌'); return; }
+
+    currentUser = { name, letter: name[0].toUpperCase(), role };
+
+    // Update UI
+    document.getElementById('user-display-name').textContent = name;
+    document.getElementById('user-avatar-top').textContent = currentUser.letter;
+    document.getElementById('profile-name').textContent = name + ' (আপনি)';
+    document.getElementById('profile-av').textContent = currentUser.letter;
+    document.getElementById('profile-role-label').textContent = role === 'husband' ? 'Husband 👨' : 'Wife 👩';
+
+    const partnerName = role === 'husband' ? 'Mitu' : 'Rafi';
+    document.getElementById('partner-name-profile').textContent = partnerName;
+    document.getElementById('partner-av').textContent = partnerName[0];
+    document.getElementById('partner-role-label').textContent = role === 'husband' ? 'Wife 👩' : 'Husband 👨';
+    document.getElementById('partner-vid-name').textContent = partnerName;
+    document.getElementById('call-partner-name').textContent = partnerName;
+    document.getElementById('call-avatar').textContent = partnerName[0];
+
+    if (role === 'wife') {
+      document.getElementById('profile-av').classList.add('partner-av');
+      document.getElementById('user-avatar-top').classList.add('partner');
+    }
+
+    document.getElementById('screen-lock').classList.remove('active');
+    document.getElementById('screen-app').classList.add('active');
+    showToast('স্বাগতম ' + name + '! 💕');
+
+    // Firebase: set online presence
+    const presenceRef = ref(db, 'presence/' + role);
+    set(presenceRef, { name, online: true, lastSeen: serverTimestamp() });
+    onDisconnect(presenceRef).set({ name, online: false, lastSeen: serverTimestamp() });
+
+    // Listen for partner presence
+    const partnerRole = role === 'husband' ? 'wife' : 'husband';
+    onValue(ref(db, 'presence/' + partnerRole), snap => {
+      const data = snap.val();
+      const statusEl = document.getElementById('partner-status-text');
+      const onlineLabel = document.getElementById('partner-online-label');
+      if (data && data.online) {
+        statusEl.textContent = partnerName + ' অনলাইন 🟢';
+        if (onlineLabel) { onlineLabel.textContent = 'এখন অনলাইন'; onlineLabel.style.color = '#4cd964'; }
+      } else {
+        statusEl.textContent = partnerName + ' অফলাইন';
+        if (onlineLabel) { onlineLabel.textContent = 'অফলাইন'; onlineLabel.style.color = '#aaa'; }
+      }
+    });
+
+    // Listen for typing
+    const partnerTypingRef = ref(db, 'typing/' + partnerRole);
+    onValue(partnerTypingRef, snap => {
+      const typing = snap.val();
+      const indicator = document.getElementById('typing-indicator');
+      if (typing && typing.isTyping) {
+        indicator.classList.add('show');
+        const msgs = document.getElementById('chat-messages');
+        msgs.scrollTop = msgs.scrollHeight;
+      } else {
+        indicator.classList.remove('show');
+      }
+    });
+
+    // Listen connection status
+    const connRef = ref(db, '.info/connected');
+    onValue(connRef, snap => {
+      const connEl = document.getElementById('conn-status');
+      if (snap.val()) {
+        connEl.textContent = '🟢 Firebase সংযুক্ত — Real-time চ্যাট চালু';
+        connEl.className = 'conn-status online';
+      } else {
+        connEl.textContent = '🔴 সংযোগ বিচ্ছিন্ন — পুনরায় সংযুক্ত হচ্ছে...';
+        connEl.className = 'conn-status offline';
+      }
+    });
+
+    // Listen for messages
+    const msgsRef = ref(db, 'messages');
+    onValue(msgsRef, snap => {
+      const data = snap.val();
+      if (!data) return;
+      Object.entries(data).forEach(([id, msg]) => {
+        if (!renderedMsgIds.has(id)) {
+          renderedMsgIds.add(id);
+          renderMessage(msg);
+        }
+      });
+    });
+
+    // Listen for diary
+    loadDiary();
+  };
+
+  window.doLogout = function() {
+    if (currentUser) {
+      set(ref(db, 'presence/' + currentUser.role), { name: currentUser.name, online: false, lastSeen: serverTimestamp() });
+      set(ref(db, 'typing/' + currentUser.role), { isTyping: false });
+    }
+    currentUser = null;
+    renderedMsgIds = new Set();
+    document.getElementById('chat-messages').innerHTML = '<div class="chat-date-sep">আজকে 📅</div>';
+    document.getElementById('diary-entries').innerHTML = '';
+    document.getElementById('screen-app').classList.remove('active');
+    document.getElementById('screen-lock').classList.add('active');
+    showToast('লগআউট সম্পন্ন 👋');
+  };
+
+  // ── CHAT ──
+  window.sendMessage = function() {
+    const inp = document.getElementById('chat-input');
+    const text = inp.value.trim();
+    if (!text || !currentUser) return;
+    const msgsRef = ref(db, 'messages');
+    push(msgsRef, {
+      text,
+      sender: currentUser.name,
+      role: currentUser.role,
+      timestamp: Date.now()
+    });
+    inp.value = ''; inp.style.height = 'auto';
+    set(ref(db, 'typing/' + currentUser.role), { isTyping: false });
+  };
+
+  window.sendTyping = function() {
+    if (!currentUser) return;
+    set(ref(db, 'typing/' + currentUser.role), { isTyping: true });
+    clearTimeout(typingTimeout);
+    typingTimeout = setTimeout(() => {
+      set(ref(db, 'typing/' + currentUser.role), { isTyping: false });
+    }, 2000);
+  };
+
+  function renderMessage(msg) {
+    if (!currentUser) return;
+    const msgs = document.getElementById('chat-messages');
+    const isSent = msg.role === currentUser.role;
+    const now = new Date(msg.timestamp);
+    const time = now.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+    const div = document.createElement('div');
+    div.className = 'msg ' + (isSent ? 'sent' : 'recv');
+    if (!isSent) {
+      div.innerHTML = `<div class="msg-sender-name">${escapeHtml(msg.sender)}</div>${escapeHtml(msg.text).replace(/\n/g,'<br>')}<span class="msg-time">${time}</span>`;
+    } else {
+      div.innerHTML = escapeHtml(msg.text).replace(/\n/g,'<br>') + `<span class="msg-time">${time}</span>`;
+    }
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  // ── DIARY ──
+  function loadDiary() {
+    const diaryRef = ref(db, 'diary');
+    if (diaryListener) off(diaryRef);
+    const renderedDiaryIds = new Set();
+    onValue(diaryRef, snap => {
+      const data = snap.val();
+      const container = document.getElementById('diary-entries');
+      if (!data) return;
+      const entries = Object.entries(data).sort((a,b) => b[1].timestamp - a[1].timestamp);
+      container.innerHTML = '';
+      entries.forEach(([id, entry]) => {
+        const isWife = entry.role === 'wife';
+        const div = document.createElement('div');
+        div.className = 'diary-entry';
+        if (isWife) div.style.borderLeftColor = 'var(--gold)';
+        const now = new Date(entry.timestamp);
+        const timeStr = now.toLocaleDateString('bn-BD') + ', ' + now.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+        div.innerHTML = `<div class="diary-entry-meta"><span class="diary-entry-author" ${isWife ? 'style="background:rgba(212,168,83,.15);color:#8a6b20"' : ''}>${escapeHtml(entry.author)}</span><span>${timeStr}</span></div><p>${escapeHtml(entry.text).replace(/\n/g,'<br>')}</p>`;
+        container.appendChild(div);
+      });
+    });
+  }
+
+  window.addDiaryEntry = function() {
+    const inp = document.getElementById('diary-input');
+    const text = inp.value.trim();
+    if (!text || !currentUser) { showToast('কিছু লিখুন আগে ✍️'); return; }
+    push(ref(db, 'diary'), {
+      text,
+      author: currentUser.name,
+      role: currentUser.role,
+      timestamp: Date.now()
+    });
+    inp.value = '';
+    showToast('ডায়েরি এন্ট্রি সংরক্ষিত! ✍️');
+  };
+
+  // ── MOOD ──
+  window.setMood = function(el, mood) {
+    document.querySelectorAll('.mood-emoji').forEach(e => e.classList.remove('selected'));
+    el.classList.add('selected');
+    if (currentUser) {
+      push(ref(db, 'messages'), {
+        text: '💭 আমার এখনকার মন: ' + mood,
+        sender: currentUser.name,
+        role: currentUser.role,
+        timestamp: Date.now()
+      });
+    }
+    showToast('মন: ' + mood + ' সেট করা হয়েছে!');
+  };
+
+  // ── PHOTO SEND IN CHAT ──
+  window.sendPhoto = function(e) {
+    const file = e.target.files[0]; if (!file || !currentUser) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      push(ref(db, 'messages'), {
+        text: '📷 [ছবি পাঠানো হয়েছে]',
+        imageData: ev.target.result,
+        sender: currentUser.name,
+        role: currentUser.role,
+        timestamp: Date.now()
+      });
+      showToast('ছবি পাঠানো হয়েছে! 📸');
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  // ── UTILS ──
+  function escapeHtml(s) {
+    if (!s) return '';
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+  window.escapeHtml = escapeHtml;
+
+  // ── TAB SWITCH ──
+  window.switchTab = function(tab) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.querySelector('[data-tab="' + tab + '"]').classList.add('active');
+    if (emojiPickerOpen) toggleEmoji();
+  };
+
+  // ── CHAT HELPERS ──
+  window.chatKeydown = function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  };
+  window.autoResize = function(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+  };
+  window.toggleEmoji = function() {
+    const picker = document.getElementById('emojiPicker');
+    emojiPickerOpen = !emojiPickerOpen;
+    picker.classList.toggle('show', emojiPickerOpen);
+  };
+  window.insertEmoji = function(em) {
+    const inp = document.getElementById('chat-input');
+    inp.value += em; inp.focus();
+    toggleEmoji();
+  };
+
+  // ── GALLERY ──
+  window.addToGallery = function(e) {
+    const files = Array.from(e.target.files);
+    const grid = document.getElementById('gallery-grid');
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const div = document.createElement('div');
+        div.className = 'gallery-item';
+        div.innerHTML = `<img src="${ev.target.result}" alt="ছবি"><div class="heart-overlay">❤️ ০</div>`;
+        div.onclick = () => openLightboxImg(ev.target.result);
+        grid.insertBefore(div, grid.firstChild);
+        showToast('ছবি যোগ হয়েছে! 📸');
+      };
+      reader.readAsDataURL(file);
+    });
+    e.target.value = '';
+  };
+
+  window.openLightbox = function(content, caption) {
+    document.getElementById('lb-content').textContent = content;
+    document.getElementById('lb-content').style.fontSize = '8rem';
+    document.getElementById('lb-caption').textContent = caption;
+    document.getElementById('lightbox').classList.add('show');
+  };
+  window.openLightboxImg = function(src) {
+    const lb = document.getElementById('lb-content');
+    lb.innerHTML = `<img src="${src}" style="max-width:100%;max-height:55vh;border-radius:12px;display:block;margin:0 auto">`;
+    document.getElementById('lb-caption').textContent = 'আমাদের স্মৃতি 💕';
+    document.getElementById('lightbox').classList.add('show');
+  };
+  window.closeLightbox = function() { document.getElementById('lightbox').classList.remove('show'); };
+
+  // ── DIARY EMOJI ──
+  window.diaryEmoji = function(em) { document.getElementById('diary-input').value += em; };
+
+  // ── CALLS ──
+  window.startCall = function(type) {
+    const partnerName = currentUser ? (currentUser.role === 'husband' ? 'Mitu' : 'Rafi') : 'Mitu';
+    document.getElementById('call-status-text').textContent = 'সংযুক্ত হচ্ছে...';
+    document.getElementById('call-timer').textContent = '00:00';
+    const overlay = document.getElementById('callOverlay');
+    const vidGrid = document.getElementById('video-grid-wrap');
+    const callAv = document.getElementById('call-avatar');
+    overlay.classList.add('show');
+    vidGrid.style.display = 'none';
+    callAv.style.display = 'flex';
+    callSeconds = 0; clearInterval(callInterval);
+    setTimeout(() => {
+      document.getElementById('call-status-text').textContent = type === 'video' ? '📹 ভিডিও কলে সংযুক্ত' : '📞 অডিও কলে সংযুক্ত';
+      if (type === 'video') { vidGrid.style.display = 'grid'; callAv.style.display = 'none'; }
+      callInterval = setInterval(() => {
+        callSeconds++;
+        const m = String(Math.floor(callSeconds/60)).padStart(2,'0');
+        const s = String(callSeconds%60).padStart(2,'0');
+        document.getElementById('call-timer').textContent = m + ':' + s;
+      }, 1000);
+    }, 2000);
+  };
+  window.endCall = function() {
+    clearInterval(callInterval);
+    document.getElementById('callOverlay').classList.remove('show');
+    const m = String(Math.floor(callSeconds/60)).padStart(2,'0');
+    const s = String(callSeconds%60).padStart(2,'0');
+    showToast('কল শেষ · ' + m + ':' + s + ' 📵');
+  };
+  window.toggleMute = function() {
+    muted = !muted;
+    document.getElementById('mute-btn').textContent = muted ? '🔇' : '🎤';
+    showToast(muted ? 'মিউট করা হয়েছে 🔇' : 'আনমিউট করা হয়েছে 🎤');
+  };
+  window.toggleSpeaker = function() { showToast('স্পিকার টগল করা হয়েছে 🔊'); };
+
+  // ── SETTINGS ──
+  window.toggleSetting = function(row) {
+    const toggle = row.querySelector('.toggle');
+    if (!toggle) return;
+    toggle.classList.toggle('on');
+    showToast(toggle.classList.contains('on') ? 'চালু করা হয়েছে ✅' : 'বন্ধ করা হয়েছে ❌');
+  };
+
+  // ── TOAST ──
+  window.showToast = function(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  };
+  function showToast(msg) { window.showToast(msg); }
+
+  // Close emoji on outside click
+  document.addEventListener('click', function(e) {
+    if (emojiPickerOpen && !e.target.closest('.emoji-picker') && !e.target.closest('.icon-btn')) {
+      emojiPickerOpen = false;
+      document.getElementById('emojiPicker').classList.remove('show');
+    }
+  });
+</script>
+</body>
+</html>
